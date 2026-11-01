@@ -1,0 +1,15 @@
+# FactFusion AI Dependencies
+# Phase 1: Foundational FastAPI, Configuration, and Testing
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+python-dotenv>=1.0.1
+pytest>=8.3.0
+httpx>=0.27.0
+
+# Phase 2: Input Handling & OCR Pipeline
+pillow>=13.0.0
+pytesseract>=0.3.13
+python-multipart>=0.0.33
+
