@@ -38,7 +38,7 @@ async def test_gemini_vision_successful_transcription(monkeypatch):
     async def mock_handler(request: httpx.Request):
         # Verify that x-goog-api-key header was included and approved model is targeted
         assert request.headers.get("x-goog-api-key") == "mock_key_123"
-        assert "gemini-3.1-flash-lite" in str(request.url)
+        assert "gemini-3.1-flash-lite:generateContent" in str(request.url)
         return httpx.Response(200, json=mock_response_data)
 
     transport = httpx.MockTransport(mock_handler)

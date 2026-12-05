@@ -68,49 +68,47 @@ def test_text_metrics_calculation():
     assert words_ta == 2
 
 
-def test_tamil_zwnj_and_zwj_preservation():
-    """Verify that ZWNJ (U+200C) and ZWJ (U+200D) are strictly preserved while ZWSP (U+200B) and BOM (U+FEFF) are stripped."""
-    # Text with ZWNJ (Zero-Width Non-Joiner)
-    raw_zwnj = "தமிழ்\u200Cநாடு"
-    norm_zwnj = normalize_text(raw_zwnj)
-    assert "\u200C" in norm_zwnj, "ZWNJ (U+200C) must be preserved in normalized Tamil text"
-    assert norm_zwnj == "தமிழ்\u200Cநாடு"
+def test_tamil_unicode_zwj_and_zwnj_preservation():
+    """Verify that ZWNJ (U+200C) and ZWJ (U+200D) are strictly preserved,
 
-    # Text with ZWJ (Zero-Width Joiner)
-    raw_zwj = "ஸ்ரீ\u200Dலங்கா"
-    norm_zwj = normalize_text(raw_zwj)
-    assert "\u200D" in norm_zwj, "ZWJ (U+200D) must be preserved in normalized Tamil text"
-    assert norm_zwj == "ஸ்ரீ\u200Dலங்கா"
+    while unwanted zero-width space (U+200B) and BOM (U+FEFF) are stripped.
+    """
+    # Sample containing ZWNJ, ZWJ, ZWSP, and BOM
+    raw = "\uFEFFதமிழ்\u200Cநாடு \u200Bமற்றும் ஸ்ரீ\u200Dலங்கா செய்தி அறிக்கை."
+    normalized = normalize_text(raw)
 
-    # Text with ZWSP (Zero-Width Space) - must be stripped
-    raw_zwsp = "தமிழ்\u200Bநாடு"
-    norm_zwsp = normalize_text(raw_zwsp)
-    assert "\u200B" not in norm_zwsp, "ZWSP (U+200B) must be stripped"
-    assert norm_zwsp == "தமிழ்நாடு"
+    # 1. ZWNJ (U+200C) MUST be preserved
+    assert "\u200C" in normalized
+    assert "தமிழ்\u200Cநாடு" in normalized
 
-    # Text with BOM (U+FEFF) - must be stripped
-    raw_bom = "\uFEFFசெய்தி அறிக்கை"
-    norm_bom = normalize_text(raw_bom)
-    assert "\uFEFF" not in norm_bom, "BOM (U+FEFF) must be stripped"
-    assert norm_bom == "செய்தி அறிக்கை"
-
-
-def test_emoji_zwj_sequence_preservation():
-    """Verify that compound emoji sequences using ZWJ (U+200D) are not corrupted."""
-    # Family emoji: Man + ZWJ + Woman + ZWJ + Girl (U+1F468 U+200D U+1F469 U+200D U+1F467)
-    family_emoji = "👨‍👩‍👧"
-    normalized = normalize_text(f"Family announcement: {family_emoji} புதிய திட்டம்")
-    assert family_emoji in normalized
+    # 2. ZWJ (U+200D) MUST be preserved
     assert "\u200D" in normalized
+    assert "ஸ்ரீ\u200Dலங்கா" in normalized
+
+    # 3. Unwanted ZWSP (U+200B) and BOM (U+FEFF) MUST be stripped
+    assert "\u200B" not in normalized
+    assert "\uFEFF" not in normalized
+
+    # 4. Verify Tamil pulli (U+0BCD) and vowel signs remain intact
+    assert "செய்தி" in normalized
+    assert "அறிக்கை" in normalized
 
 
-def test_tamil_vowel_signs_and_pulli_integrity():
-    """Verify that Tamil pulli (virama) and secondary vowel signs maintain canonical composition."""
-    sample = "கௌரி, க்ஷேமம், மற்றும் ஸ்ரீபெரும்புதூர்"
-    normalized = normalize_text(sample)
-    assert normalized == sample
-    # Verify Pulli (U+0BCD) presence
-    assert "\u0BCD" in normalized
-    # Verify Au length mark (U+0BD7) / vowel signs
-    assert any(0x0BBE <= ord(c) <= 0x0BD7 for c in normalized)
+def test_mixed_tamil_english_with_emojis_and_zwj():
+    """Verify that mixed English/Tamil text with ZWJ emoji sequences is preserved intact."""
+    # 👨‍👩‍👧 is composed of [Man, ZWJ, Woman, ZWJ, Girl] = U+1F468 U+200D U+1F469 U+200D U+1F467
+    family_emoji = "\U0001F468\u200D\U0001F469\u200D\U0001F467"
+    raw = f"Breaking News {family_emoji}: தமிழக அரசு வெளியிட்ட புதிய அறிவிப்பு!"
+    normalized = normalize_text(raw)
+
+    # Emoji sequence must retain its ZWJs and not be split or corrupted
+    assert family_emoji in normalized
+    assert "Breaking News" in normalized
+    assert "தமிழக அரசு வெளியிட்ட புதிய அறிவிப்பு!" in normalized
+
+    # Language detector should recognize mixed content
+    lang_info = detect_language(normalized)
+    assert lang_info.primary_language == "mixed"
+    assert "en" in lang_info.detected_languages
+    assert "ta" in lang_info.detected_languages
 

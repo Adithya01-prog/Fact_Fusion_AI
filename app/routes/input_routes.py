@@ -33,7 +33,7 @@ async def process_text_input(request: TextInputRequest) -> TextInputResponse:
     raw_text = request.text
     if not raw_text or not raw_text.strip():
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Input text cannot be empty or whitespace-only.",
         )
 

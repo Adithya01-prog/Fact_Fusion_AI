@@ -9,9 +9,8 @@ import unicodedata
 from typing import Tuple
 
 
-# Regex pattern to match non-semantic invisible zero-width whitespace and BOM
-# Explicitly preserves ZWJ (U+200D) and ZWNJ (U+200C) for Indic ligatures and emoji sequences
-INVISIBLE_WHITESPACE_PATTERN = re.compile(r"[\u200B\uFEFF]")
+# Regex pattern to match unwanted zero-width whitespace and BOM (preserves ZWJ U+200D and ZWNJ U+200C)
+ZERO_WIDTH_WHITESPACE_PATTERN = re.compile(r"[\u200B\uFEFF]")
 
 # Regex pattern for collapsing horizontal whitespace (spaces, tabs)
 HORIZONTAL_WHITESPACE_PATTERN = re.compile(r"[^\S\r\n]+")
@@ -26,9 +25,9 @@ def normalize_text(raw_text: str) -> str:
     Applies:
     1. Unicode NFC normalization (canonical decomposition followed by canonical composition),
        ensuring proper rendering of Tamil composite glyphs.
-    2. Replacing non-breaking spaces with standard space.
-    3. Stripping non-semantic zero-width space (U+200B) and BOM (U+FEFF),
-       while strictly preserving meaningful joiners ZWJ (U+200D) and ZWNJ (U+200C).
+    2. Replacing non-breaking space (U+00A0) with standard space.
+    3. Stripping unwanted zero-width space (U+200B) and BOM (U+FEFF), while strictly
+       preserving Zero-Width Joiner (ZWJ, U+200D) and Zero-Width Non-Joiner (ZWNJ, U+200C).
     4. Standardizing newline formats (CRLF/CR -> LF).
     5. Collapsing excessive horizontal whitespace while retaining line and paragraph structure.
 
@@ -47,8 +46,8 @@ def normalize_text(raw_text: str) -> str:
     # 2. Replace non-breaking spaces with standard space
     normalized = normalized.replace("\u00a0", " ")
 
-    # 3. Strip non-semantic invisible whitespace while preserving ZWJ (U+200D) and ZWNJ (U+200C)
-    normalized = INVISIBLE_WHITESPACE_PATTERN.sub("", normalized)
+    # 3. Strip unwanted zero-width space and BOM, strictly preserving ZWJ (U+200D) and ZWNJ (U+200C)
+    normalized = ZERO_WIDTH_WHITESPACE_PATTERN.sub("", normalized)
 
     # 3. Standardize newline characters to LF
     normalized = normalized.replace("\r\n", "\n").replace("\r", "\n")

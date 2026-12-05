@@ -13,3 +13,10 @@ pillow>=13.0.0
 pytesseract>=0.3.13
 python-multipart>=0.0.33
 
+# Phases 5-7: MCP Protocol SDK, Retrieval, Local Embeddings, Vector Indexing & Content Processing
+mcp>=2.3.0
+sentence-transformers>=3.0.0
+faiss-cpu>=1.8.0
+beautifulsoup4>=4.12.0
+
+
